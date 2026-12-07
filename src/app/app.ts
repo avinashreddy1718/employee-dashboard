@@ -1,5 +1,5 @@
 
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, Inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { EmployeeService } from './services/employee';
 import { AuthService } from './services/auth';
@@ -28,8 +28,8 @@ export class App implements OnInit {
   };
 
   constructor(
-    private employeeService: EmployeeService,
-    private authService: AuthService,
+    @Inject(EmployeeService) private employeeService: EmployeeService,
+    @Inject(AuthService) private authService: AuthService,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -42,28 +42,29 @@ export class App implements OnInit {
       this.loadEmployees();
     }
   }
-login(): void {
-  this.authService.login(this.username, this.password).subscribe({
-    next: () => {
-      this.isLoggedIn = true;
-      this.password = '';
-      this.loadEmployees();
-      alert('Login successful!');
-    },
-    error: (error) => {
-      console.error('Login failed:', error);
-      alert('Invalid username or password.');
-    }
-  });
-}
 
-logout(): void {
-  localStorage.removeItem('token');
-  this.isLoggedIn = false;
-  this.employees = [];
-  this.username = '';
-  this.password = '';
-}
+  login(): void {
+    this.authService.login(this.username, this.password).subscribe({
+      next: () => {
+        this.isLoggedIn = true;
+        this.password = '';
+        this.loadEmployees();
+        alert('Login successful!');
+      },
+      error: (error: any) => {
+        console.error('Login failed:', error);
+        alert('Invalid username or password.');
+      }
+    });
+  }
+
+  logout(): void {
+    localStorage.removeItem('token');
+    this.isLoggedIn = false;
+    this.employees = [];
+    this.username = '';
+    this.password = '';
+  }
 
   // Retrieve all employees
   loadEmployees(): void {
@@ -71,10 +72,9 @@ logout(): void {
       next: (data: any) => {
         this.employees = [...data];
         this.cdr.detectChanges();
-
         console.log('Employees loaded:', this.employees);
       },
-      error: (error) => {
+      error: (error: any) => {
         console.error('Error fetching employees:', error);
       }
     });
@@ -85,11 +85,10 @@ logout(): void {
     this.employeeService.addEmployee(this.newEmployee).subscribe({
       next: () => {
         alert('Employee added successfully!');
-
         this.resetForm();
         this.loadEmployees();
       },
-      error: (error) => {
+      error: (error: any) => {
         console.error('Error adding employee:', error);
         alert('Unable to add employee.');
       }
@@ -127,32 +126,32 @@ logout(): void {
     ).subscribe({
       next: () => {
         alert('Employee updated successfully!');
-
         this.resetForm();
         this.loadEmployees();
       },
-      error: (error) => {
+      error: (error: any) => {
         console.error('Error updating employee:', error);
         alert('Unable to update employee.');
       }
     });
   }
-deleteEmployee(id: number): void {
-  if (!confirm('Are you sure you want to delete this employee?')) {
-    return;
-  }
 
-  this.employeeService.deleteEmployee(id).subscribe({
-    next: () => {
-      alert('Employee deleted successfully!');
-      this.loadEmployees();
-    },
-    error: (error) => {
-      console.error('Error deleting employee:', error);
-      alert('Unable to delete employee.');
+  deleteEmployee(id: number): void {
+    if (!confirm('Are you sure you want to delete this employee?')) {
+      return;
     }
-  });
-}
+
+    this.employeeService.deleteEmployee(id).subscribe({
+      next: () => {
+        alert('Employee deleted successfully!');
+        this.loadEmployees();
+      },
+      error: (error: any) => {
+        console.error('Error deleting employee:', error);
+        alert('Unable to delete employee.');
+      }
+    });
+  }
 
   // Cancel editing
   cancelEdit(): void {
