@@ -1,0 +1,165 @@
+@if (!isLoggedIn) {
+<div class="dashboard">
+  <section class="employee-section">
+    <h2>Employee Management Login</h2>
+
+    <form (ngSubmit)="login()">
+      <input
+        type="text"
+        name="username"
+        placeholder="Username"
+        [(ngModel)]="username"
+        required
+      >
+
+      <input
+        type="password"
+        name="password"
+        placeholder="Password"
+        [(ngModel)]="password"
+        required
+      >
+
+      <button type="submit">Login</button>
+    </form>
+  </section>
+</div>
+} @else {
+<div class="dashboard">
+
+  <header class="header">
+    <h1>Employee Management</h1>
+    <p>Manage your employee records</p>
+
+    <button type="button" (click)="logout()">
+      Logout
+    </button>
+  </header>
+
+  <!-- Dashboard Summary -->
+  <section class="summary">
+
+    <div class="card">
+      <h3>Total Employees</h3>
+      <h2>{{ employees.length }}</h2>
+    </div>
+
+    <div class="card">
+      <h3>Departments</h3>
+      <h2>3</h2>
+    </div>
+
+    <div class="card">
+      <h3>Application Status</h3>
+      <h2>Active</h2>
+    </div>
+
+  </section>
+
+  <!-- Add / Edit Employee Form -->
+  <section class="employee-section">
+
+    <h2>{{ isEditing ? 'Edit Employee' : 'Add New Employee' }}</h2>
+
+    <form (ngSubmit)="isEditing ? updateEmployee() : addEmployee()">
+
+      <input
+        type="text"
+        name="name"
+        placeholder="Employee Name"
+        [(ngModel)]="newEmployee.name"
+        required
+      >
+
+      <input
+        type="text"
+        name="role"
+        placeholder="Employee Role"
+        [(ngModel)]="newEmployee.role"
+        required
+      >
+
+      <input
+        type="number"
+        name="salary"
+        placeholder="Salary"
+        [(ngModel)]="newEmployee.salary"
+        required
+        min="1"
+      >
+
+      <input
+        type="number"
+        name="departmentId"
+        placeholder="Department ID"
+        [(ngModel)]="newEmployee.departmentId"
+        required
+        min="1"
+      >
+
+      <button type="submit">
+        {{ isEditing ? 'Update Employee' : 'Add Employee' }}
+      </button>
+
+      @if (isEditing) {
+      <button type="button" (click)="cancelEdit()">
+        Cancel
+      </button>
+      }
+
+    </form>
+
+  </section>
+
+  <!-- Employee Records Table -->
+  <section class="employee-section">
+
+    <h2>Employee Records</h2>
+
+    <table>
+
+      <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Role</th>
+        <th>Salary</th>
+        <th>Department</th>
+        <th>Action</th>
+      </tr>
+      </thead>
+
+      <tbody>
+
+      @for (employee of employees; track employee.id) {
+      <tr>
+        <td>{{ employee.id }}</td>
+        <td>{{ employee.name }}</td>
+        <td>{{ employee.role }}</td>
+        <td>{{ employee.salary }}</td>
+        <td>{{ employee.departmentId }}</td>
+
+        <td>
+          <button
+            type="button"
+            (click)="editEmployee(employee)">
+            Edit
+          </button>
+
+          <button
+            type="button"
+            (click)="deleteEmployee(employee.id)">
+            Delete
+          </button>
+        </td>
+      </tr>
+      }
+
+      </tbody>
+
+    </table>
+
+  </section>
+
+</div>
+}
