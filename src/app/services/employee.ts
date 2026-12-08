@@ -7,7 +7,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 })
 export class EmployeeService {
 
-  private apiUrl = 'http://localhost:8080/api/employees';
+  private apiUrl = 'https://employee-management-shy7.onrender.com/api/employees';
 
   constructor(private http: HttpClient) {}
 
