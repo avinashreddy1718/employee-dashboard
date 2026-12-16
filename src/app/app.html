@@ -3,7 +3,10 @@
 <div class="login-page">
   <section class="login-card">
     <div class="login-icon">👤</div>
+
     <h2>Employee Management</h2>
+
+    @if (!isRegisterMode) {
     <p>Welcome back! Please sign in.</p>
 
     <form (ngSubmit)="login()">
@@ -27,6 +30,54 @@
         Login
       </button>
     </form>
+
+    <p class="auth-switch">
+      Don't have an account?
+      <button type="button" class="link-btn" (click)="toggleAuthMode()">
+        Register
+      </button>
+    </p>
+    } @else {
+    <p>Create your new account.</p>
+
+    <form (ngSubmit)="register()">
+      <input
+        type="text"
+        name="username"
+        placeholder="Choose Username"
+        [(ngModel)]="username"
+        required
+      >
+
+      <input
+        type="password"
+        name="password"
+        placeholder="Create Password (minimum 8 characters)"
+        [(ngModel)]="password"
+        required
+        minlength="8"
+      >
+
+      <input
+        type="password"
+        name="confirmPassword"
+        placeholder="Confirm Password"
+        [(ngModel)]="confirmPassword"
+        required
+      >
+
+      <button type="submit" class="primary-btn">
+        Register
+      </button>
+    </form>
+
+    <p class="auth-switch">
+      Already have an account?
+      <button type="button" class="link-btn" (click)="toggleAuthMode()">
+        Login
+      </button>
+    </p>
+    }
   </section>
 </div>
 } @else {
@@ -81,7 +132,6 @@
   <!-- Charts -->
   <section class="charts-section">
 
-    <!-- Department Bar Chart -->
     <div class="chart-card">
       <h2>Department Employee Distribution</h2>
       <p>Number of employees in each department</p>
@@ -96,7 +146,6 @@
       </div>
     </div>
 
-    <!-- Department Doughnut Chart -->
     <div class="chart-card">
       <h2>Department Overview</h2>
       <p>Employee distribution by department</p>
@@ -111,7 +160,6 @@
       </div>
     </div>
 
-    <!-- Average Salary Chart -->
     <div class="chart-card">
       <h2>Average Salary by Department</h2>
       <p>Average employee salary in each department</p>

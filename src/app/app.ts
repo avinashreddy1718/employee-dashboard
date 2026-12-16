@@ -18,7 +18,6 @@ import {
 import { EmployeeService } from './services/employee';
 import { AuthService } from './services/auth';
 
-// Register Chart.js components
 Chart.register(...registerables);
 
 @Component({
@@ -29,19 +28,18 @@ Chart.register(...registerables);
 })
 export class App implements OnInit {
 
-  // Employee records
   employees: any[] = [];
 
-  // Login properties
+  // Authentication properties
   isLoggedIn: boolean = false;
+  isRegisterMode: boolean = false;
   username: string = '';
   password: string = '';
+  confirmPassword: string = '';
 
-  // Edit properties
   isEditing: boolean = false;
   editingEmployeeId: number | null = null;
 
-  // New employee form
   newEmployee = {
     name: '',
     role: '',
@@ -49,7 +47,6 @@ export class App implements OnInit {
     departmentId: 1
   };
 
-  // Department employee bar chart
   departmentChartData: ChartConfiguration<'bar'>['data'] = {
     labels: [],
     datasets: [
@@ -68,7 +65,6 @@ export class App implements OnInit {
     ]
   };
 
-  // Department doughnut chart
   departmentPieData: ChartConfiguration<'doughnut'>['data'] = {
     labels: [],
     datasets: [
@@ -86,7 +82,6 @@ export class App implements OnInit {
     ]
   };
 
-  // Average salary by department chart
   salaryChartData: ChartConfiguration<'bar'>['data'] = {
     labels: [],
     datasets: [
@@ -99,7 +94,6 @@ export class App implements OnInit {
     ]
   };
 
-  // Bar chart options
   chartOptions: ChartConfiguration<'bar'>['options'] = {
     responsive: true,
     maintainAspectRatio: false,
@@ -110,7 +104,6 @@ export class App implements OnInit {
     }
   };
 
-  // Doughnut chart options
   pieChartOptions: ChartConfiguration<'doughnut'>['options'] = {
     responsive: true,
     maintainAspectRatio: false,
@@ -122,7 +115,6 @@ export class App implements OnInit {
     }
   };
 
-  // Salary chart options
   salaryChartOptions: ChartConfiguration<'bar'>['options'] = {
     responsive: true,
     maintainAspectRatio: false,
@@ -147,11 +139,8 @@ export class App implements OnInit {
     private cdr: ChangeDetectorRef
   ) {}
 
-  // Load employees when application starts
   ngOnInit(): void {
-    const token = localStorage.getItem('token');
-
-    if (token) {
+    if (this.authService.isLoggedIn()) {
       this.isLoggedIn = true;
       this.loadEmployees();
     }
@@ -163,7 +152,6 @@ export class App implements OnInit {
       this.username,
       this.password
     ).subscribe({
-
       next: () => {
         this.isLoggedIn = true;
         this.password = '';
@@ -172,24 +160,70 @@ export class App implements OnInit {
 
         alert('Login successful!');
       },
-
       error: (error: any) => {
         console.error('Login failed:', error);
         alert('Invalid username or password.');
       }
-
     });
+  }
+
+  // Registration
+  register(): void {
+
+    if (!this.username.trim()) {
+      alert('Please enter a username.');
+      return;
+    }
+
+    if (this.password.length < 8) {
+      alert('Password must contain at least 8 characters.');
+      return;
+    }
+
+    if (this.password !== this.confirmPassword) {
+      alert('Passwords do not match.');
+      return;
+    }
+
+    this.authService.register(
+      this.username,
+      this.password
+    ).subscribe({
+      next: () => {
+        alert('Registration successful! Please log in.');
+
+        this.isRegisterMode = false;
+        this.password = '';
+        this.confirmPassword = '';
+      },
+      error: (error: any) => {
+        console.error('Registration failed:', error);
+
+        alert(
+          error.error?.message || 'Registration failed. Please try again.'
+        );
+      }
+    });
+  }
+
+  // Switch between login and registration
+  toggleAuthMode(): void {
+    this.isRegisterMode = !this.isRegisterMode;
+    this.username = '';
+    this.password = '';
+    this.confirmPassword = '';
   }
 
   // Logout
   logout(): void {
-    localStorage.removeItem('token');
+    this.authService.logout();
 
     this.isLoggedIn = false;
     this.employees = [];
 
     this.username = '';
     this.password = '';
+    this.confirmPassword = '';
 
     this.updateCharts();
   }
@@ -197,30 +231,24 @@ export class App implements OnInit {
   // Retrieve all employees
   loadEmployees(): void {
     this.employeeService.getEmployees().subscribe({
-
       next: (data: any) => {
         this.employees = [...data];
 
-        // Refresh charts whenever employee data changes
         this.updateCharts();
-
         this.cdr.detectChanges();
 
         console.log('Employees loaded:', this.employees);
       },
-
       error: (error: any) => {
         console.error('Error fetching employees:', error);
       }
-
     });
   }
 
-  // Update charts using actual employee records
+  // Update charts
   updateCharts(): void {
 
     const departmentCounts = new Map<number, number>();
-
     const departmentSalaryTotals = new Map<number, number>();
 
     this.employees.forEach(employee => {
@@ -253,7 +281,6 @@ export class App implements OnInit {
       ([, count]) => count
     );
 
-    // Department bar chart data
     this.departmentChartData = {
       labels,
       datasets: [
@@ -272,7 +299,6 @@ export class App implements OnInit {
       ]
     };
 
-    // Department doughnut chart data
     this.departmentPieData = {
       labels,
       datasets: [
@@ -290,7 +316,6 @@ export class App implements OnInit {
       ]
     };
 
-    // Average salary chart data
     const averageSalaries = departments.map(([id, count]) => {
       const totalSalary = departmentSalaryTotals.get(id) || 0;
 
@@ -310,32 +335,26 @@ export class App implements OnInit {
     };
   }
 
-  // Add a new employee
+  // Add employee
   addEmployee(): void {
     this.employeeService.addEmployee(
       this.newEmployee
     ).subscribe({
-
       next: () => {
         alert('Employee added successfully!');
-
         this.resetForm();
-
         this.loadEmployees();
       },
-
       error: (error: any) => {
         console.error('Error adding employee:', error);
         alert('Unable to add employee.');
       }
-
     });
   }
 
-  // Load employee details for editing
+  // Edit employee
   editEmployee(employee: any): void {
     this.editingEmployeeId = employee.id;
-
     this.isEditing = true;
 
     this.newEmployee = {
@@ -348,7 +367,7 @@ export class App implements OnInit {
     console.log('Editing employee ID:', employee.id);
   }
 
-  // Update an existing employee
+  // Update employee
   updateEmployee(): void {
 
     if (this.editingEmployeeId === null) {
@@ -362,24 +381,19 @@ export class App implements OnInit {
       employeeId,
       this.newEmployee
     ).subscribe({
-
       next: () => {
         alert('Employee updated successfully!');
-
         this.resetForm();
-
         this.loadEmployees();
       },
-
       error: (error: any) => {
         console.error('Error updating employee:', error);
         alert('Unable to update employee.');
       }
-
     });
   }
 
-  // Delete an employee
+  // Delete employee
   deleteEmployee(id: number): void {
 
     if (!confirm('Are you sure you want to delete this employee?')) {
@@ -387,18 +401,14 @@ export class App implements OnInit {
     }
 
     this.employeeService.deleteEmployee(id).subscribe({
-
       next: () => {
         alert('Employee deleted successfully!');
-
         this.loadEmployees();
       },
-
       error: (error: any) => {
         console.error('Error deleting employee:', error);
         alert('Unable to delete employee.');
       }
-
     });
   }
 
@@ -407,10 +417,9 @@ export class App implements OnInit {
     this.resetForm();
   }
 
-  // Reset form fields
+  // Reset form
   resetForm(): void {
     this.isEditing = false;
-
     this.editingEmployeeId = null;
 
     this.newEmployee = {
@@ -420,5 +429,4 @@ export class App implements OnInit {
       departmentId: 1
     };
   }
-
 }
