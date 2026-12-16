@@ -8,8 +8,7 @@ import { tap } from 'rxjs';
 })
 export class AuthService {
 
-  private apiUrl = 'https://employee-management-shy7.onrender.com/api/auth/login';
-
+private apiUrl = 'https://employee-management-shy7.onrender.com/api/auth/login';
   constructor(private http: HttpClient) {}
 
   login(username: string, password: string) {

@@ -1,7 +1,10 @@
+
 @if (!isLoggedIn) {
-<div class="dashboard">
-  <section class="employee-section">
-    <h2>Employee Management Login</h2>
+<div class="login-page">
+  <section class="login-card">
+    <div class="login-icon">👤</div>
+    <h2>Employee Management</h2>
+    <p>Welcome back! Please sign in.</p>
 
     <form (ngSubmit)="login()">
       <input
@@ -20,43 +23,112 @@
         required
       >
 
-      <button type="submit">Login</button>
+      <button type="submit" class="primary-btn">
+        Login
+      </button>
     </form>
   </section>
 </div>
 } @else {
+
 <div class="dashboard">
 
+  <!-- Header -->
   <header class="header">
-    <h1>Employee Management</h1>
-    <p>Manage your employee records</p>
+    <div>
+      <h1>Employee Management</h1>
+      <p>Manage and monitor your employee records</p>
+    </div>
 
-    <button type="button" (click)="logout()">
+    <button type="button" class="logout-btn" (click)="logout()">
       Logout
     </button>
   </header>
 
-  <!-- Dashboard Summary -->
+  <!-- Summary Cards -->
   <section class="summary">
 
-    <div class="card">
+    <div class="card blue-card">
+      <div class="card-icon">👥</div>
       <h3>Total Employees</h3>
       <h2>{{ employees.length }}</h2>
+      <p>Registered employees</p>
     </div>
 
-    <div class="card">
+    <div class="card purple-card">
+      <div class="card-icon">🏢</div>
       <h3>Departments</h3>
-      <h2>3</h2>
+      <h2>{{ departmentChartData.labels?.length || 0 }}</h2>
+      <p>Departments with employees</p>
     </div>
 
-    <div class="card">
+    <div class="card green-card">
+      <div class="card-icon">✓</div>
       <h3>Application Status</h3>
       <h2>Active</h2>
+      <p>System operational</p>
+    </div>
+
+    <div class="card orange-card">
+      <div class="card-icon">📊</div>
+      <h3>Employee Records</h3>
+      <h2>{{ employees.length }}</h2>
+      <p>Available records</p>
     </div>
 
   </section>
 
-  <!-- Add / Edit Employee Form -->
+  <!-- Charts -->
+  <section class="charts-section">
+
+    <!-- Department Bar Chart -->
+    <div class="chart-card">
+      <h2>Department Employee Distribution</h2>
+      <p>Number of employees in each department</p>
+
+      <div class="chart-container">
+        <canvas
+          baseChart
+          [data]="departmentChartData"
+          [options]="chartOptions"
+          type="bar">
+        </canvas>
+      </div>
+    </div>
+
+    <!-- Department Doughnut Chart -->
+    <div class="chart-card">
+      <h2>Department Overview</h2>
+      <p>Employee distribution by department</p>
+
+      <div class="chart-container">
+        <canvas
+          baseChart
+          [data]="departmentPieData"
+          [options]="pieChartOptions"
+          type="doughnut">
+        </canvas>
+      </div>
+    </div>
+
+    <!-- Average Salary Chart -->
+    <div class="chart-card">
+      <h2>Average Salary by Department</h2>
+      <p>Average employee salary in each department</p>
+
+      <div class="chart-container">
+        <canvas
+          baseChart
+          [data]="salaryChartData"
+          [options]="salaryChartOptions"
+          type="bar">
+        </canvas>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Add / Edit Employee -->
   <section class="employee-section">
 
     <h2>{{ isEditing ? 'Edit Employee' : 'Add New Employee' }}</h2>
@@ -97,12 +169,15 @@
         min="1"
       >
 
-      <button type="submit">
+      <button type="submit" class="primary-btn">
         {{ isEditing ? 'Update Employee' : 'Add Employee' }}
       </button>
 
       @if (isEditing) {
-      <button type="button" (click)="cancelEdit()">
+      <button
+        type="button"
+        class="cancel-btn"
+        (click)="cancelEdit()">
         Cancel
       </button>
       }
@@ -111,53 +186,65 @@
 
   </section>
 
-  <!-- Employee Records Table -->
+  <!-- Employee Records -->
   <section class="employee-section">
 
     <h2>Employee Records</h2>
 
-    <table>
+    <div class="table-container">
+      <table>
 
-      <thead>
-      <tr>
-        <th>ID</th>
-        <th>Name</th>
-        <th>Role</th>
-        <th>Salary</th>
-        <th>Department</th>
-        <th>Action</th>
-      </tr>
-      </thead>
+        <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Role</th>
+          <th>Salary</th>
+          <th>Department</th>
+          <th>Action</th>
+        </tr>
+        </thead>
 
-      <tbody>
+        <tbody>
 
-      @for (employee of employees; track employee.id) {
-      <tr>
-        <td>{{ employee.id }}</td>
-        <td>{{ employee.name }}</td>
-        <td>{{ employee.role }}</td>
-        <td>{{ employee.salary }}</td>
-        <td>{{ employee.departmentId }}</td>
+        @for (employee of employees; track employee.id) {
+        <tr>
+          <td>{{ employee.id }}</td>
+          <td>{{ employee.name }}</td>
+          <td>{{ employee.role }}</td>
+          <td>{{ employee.salary }}</td>
+          <td>{{ employee.departmentId }}</td>
 
-        <td>
-          <button
-            type="button"
-            (click)="editEmployee(employee)">
-            Edit
-          </button>
+          <td>
+            <button
+              type="button"
+              class="edit-btn"
+              (click)="editEmployee(employee)">
+              Edit
+            </button>
 
-          <button
-            type="button"
-            (click)="deleteEmployee(employee.id)">
-            Delete
-          </button>
-        </td>
-      </tr>
-      }
+            <button
+              type="button"
+              class="delete-btn"
+              (click)="deleteEmployee(employee.id)">
+              Delete
+            </button>
+          </td>
+        </tr>
+        }
 
-      </tbody>
+        @if (employees.length === 0) {
+        <tr>
+          <td colspan="6" class="empty-message">
+            No employee records found.
+          </td>
+        </tr>
+        }
 
-    </table>
+        </tbody>
+
+      </table>
+    </div>
 
   </section>
 

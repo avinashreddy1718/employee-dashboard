@@ -1,76 +1,373 @@
-.dashboard {
-  padding: 30px;
-  background-color: #f4f6f9;
-  min-height: 100vh;
-  font-family: Arial, sans-serif;
+
+/* Global dashboard */
+* {
+  box-sizing: border-box;
 }
 
+.dashboard {
+  min-height: 100vh;
+  padding: 30px;
+  background: #f1f5f9;
+  font-family: Arial, sans-serif;
+  color: #1e293b;
+}
+
+/* Header */
 .header {
-  margin-bottom: 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(135deg, #1e40af, #6366f1);
+  color: white;
+  padding: 28px 32px;
+  border-radius: 16px;
+  margin-bottom: 28px;
+  box-shadow: 0 8px 20px rgba(30, 64, 175, 0.18);
 }
 
 .header h1 {
-  color: #1e293b;
-  margin-bottom: 5px;
-}
-
-.header p {
-  color: #64748b;
-}
-
-.summary {
-  display: flex;
-  gap: 20px;
-  margin-bottom: 30px;
-}
-
-.card {
-  background: white;
-  padding: 20px;
-  border-radius: 10px;
-  flex: 1;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-}
-
-.card h3 {
-  color: #64748b;
-  font-size: 15px;
-}
-
-.card h2 {
-  color: #2563eb;
+  margin: 0 0 8px;
   font-size: 28px;
 }
 
+.header p {
+  margin: 0;
+  opacity: 0.85;
+}
+
+.logout-btn {
+  background: white;
+  color: #1e40af;
+  border: none;
+  padding: 11px 22px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* Summary cards */
+.summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.card {
+  padding: 24px;
+  border-radius: 14px;
+  color: white;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+}
+
+.card h3 {
+  font-size: 15px;
+  margin: 12px 0;
+}
+
+.card h2 {
+  font-size: 32px;
+  margin: 10px 0;
+}
+
+.card p {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+.card-icon {
+  font-size: 28px;
+}
+
+.blue-card {
+  background: linear-gradient(135deg, #2563eb, #60a5fa);
+}
+
+.purple-card {
+  background: linear-gradient(135deg, #7c3aed, #a78bfa);
+}
+
+.green-card {
+  background: linear-gradient(135deg, #059669, #34d399);
+}
+
+.orange-card {
+  background: linear-gradient(135deg, #ea580c, #fb923c);
+}
+
+/* Charts */
+.charts-section {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin-bottom: 28px;
+  align-items: stretch;
+}
+
+.chart-card {
+  background: white;
+  padding: 24px;
+  border-radius: 14px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  min-width: 0;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.chart-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
+}
+
+.chart-card h2 {
+  font-size: 19px;
+  margin: 0 0 8px;
+  color: #1e293b;
+}
+
+.chart-card p {
+  font-size: 13px;
+  color: #64748b;
+  margin: 0 0 20px;
+}
+
+.chart-container {
+  height: 300px;
+  position: relative;
+  width: 100%;
+}
+
+/* Third chart occupies full width */
+.chart-card:last-child {
+  grid-column: 1 / -1;
+}
+
+.chart-card:last-child .chart-container {
+  max-width: 850px;
+  margin: 0 auto;
+}
+
+/* Employee sections */
 .employee-section {
   background: white;
-  padding: 25px;
-  border-radius: 10px;
+  padding: 26px;
+  border-radius: 14px;
+  margin-bottom: 25px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
 }
 
 .employee-section h2 {
-  margin-bottom: 20px;
-  color: #1e293b;
+  margin-top: 0;
+  margin-bottom: 22px;
+  color: #1e40af;
+}
+
+/* Forms */
+.employee-section form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+input {
+  flex: 1;
+  min-width: 180px;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+input:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+}
+
+button {
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.primary-btn {
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 12px 22px;
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+.primary-btn:hover {
+  background: #1d4ed8;
+}
+
+.cancel-btn {
+  background: #64748b;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+}
+
+/* Employee table */
+.table-container {
+  overflow-x: auto;
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
+  min-width: 650px;
+}
+
+thead {
+  background: #eff6ff;
+}
+
+th {
+  color: #1e40af;
+  font-weight: bold;
 }
 
 th, td {
-  padding: 14px;
+  padding: 15px;
   text-align: left;
   border-bottom: 1px solid #e2e8f0;
 }
 
-th {
-  background-color: #f1f5f9;
-  color: #334155;
+tbody tr:hover {
+  background: #f8fafc;
 }
 
-@media (max-width: 700px) {
+.edit-btn {
+  background: #dbeafe;
+  color: #1d4ed8;
+  border: none;
+  padding: 8px 13px;
+  border-radius: 6px;
+  margin-right: 6px;
+}
+
+.delete-btn {
+  background: #fee2e2;
+  color: #dc2626;
+  border: none;
+  padding: 8px 13px;
+  border-radius: 6px;
+}
+
+.empty-message {
+  text-align: center;
+  color: #64748b;
+  padding: 25px;
+}
+
+/* Login page */
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background: linear-gradient(135deg, #1e40af, #818cf8);
+  font-family: Arial, sans-serif;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  background: white;
+  padding: 38px;
+  border-radius: 18px;
+  text-align: center;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+}
+
+.login-icon {
+  font-size: 42px;
+}
+
+.login-card h2 {
+  color: #1e40af;
+}
+
+.login-card p {
+  color: #64748b;
+  margin-bottom: 25px;
+}
+
+.login-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.login-card input {
+  width: 100%;
+}
+
+.login-card button {
+  width: 100%;
+}
+
+/* Responsive design */
+@media (max-width: 1000px) {
   .summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .charts-section {
+    grid-template-columns: 1fr;
+  }
+
+  .chart-card:last-child {
+    grid-column: auto;
+  }
+
+  .chart-card:last-child .chart-container {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .dashboard {
+    padding: 15px;
+  }
+
+  .header {
     flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 22px;
+  }
+
+  .summary {
+    grid-template-columns: 1fr;
+  }
+
+  .employee-section {
+    padding: 18px;
+  }
+
+  .employee-section form {
+    flex-direction: column;
+  }
+
+  input {
+    width: 100%;
+  }
+
+  .chart-container {
+    height: 240px;
+  }
+
+  .chart-card {
+    padding: 18px;
   }
 }
